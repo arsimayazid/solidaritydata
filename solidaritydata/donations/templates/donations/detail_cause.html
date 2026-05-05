@@ -1,0 +1,81 @@
+{% extends 'donations/base.html' %}
+
+{% block title %}{{ cause.titre_projet }} - SolidarityData{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2><i class="bi bi-bullseye"></i> {{ cause.titre_projet }}</h2>
+                    <p class="text-muted">{{ cause.description }}</p>
+                    
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted">Objectif</h6>
+                                    <h3 class="text-primary">{{ cause.objectif_financier|floatformat:2 }} €</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted">Collecté</h6>
+                                    <h3 class="text-success">{{ cause.total_collecte|floatformat:2 }} €</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <h5>Progression</h5>
+                        <div class="progress" style="height: 30px;">
+                            <div class="progress-bar 
+                                {% if cause.pourcentage >= 100 %}bg-success
+                                {% elif cause.pourcentage >= 50 %}bg-warning
+                                {% else %}bg-danger{% endif %}" 
+                                role="progressbar" 
+                                style="width: {{ cause.pourcentage }}%;"
+                                aria-valuenow="{{ cause.pourcentage }}" 
+                                aria-valuemin="0" 
+                                aria-valuemax="100">
+                                {{ cause.pourcentage|floatformat:1 }}%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="bi bi-people"></i> Donateurs</h5>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        {% for don in dons %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="bi bi-person text-primary"></i>
+                                {{ don.donateur }}
+                                <br>
+                                <small class="text-muted">{{ don.date|date:"d/m/Y" }}</small>
+                            </div>
+                            <span class="badge bg-success rounded-pill">{{ don.montant|floatformat:2 }} €</span>
+                        </li>
+                        {% empty %}
+                        <li class="list-group-item text-center text-muted py-3">
+                            <i class="bi bi-inbox"></i> Aucun don pour cette cause
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends 'donations/base.html' %}
+
+{% block title %}Nouveau Don - SolidarityData{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"><i class="bi bi-plus-circle"></i> Enregistrer un Nouveau Don</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <h5 class="text-primary mb-3"><i class="bi bi-person"></i> Informations du Donateur</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Nom</label>
+                                <input type="text" name="nom" class="form-control" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Prénom</label>
+                                <input type="text" name="prenom" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Adresse</label>
+                            <textarea name="adresse" class="form-control" rows="2"></textarea>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <h5 class="text-primary mb-3"><i class="bi bi-cash"></i> Détails du Don</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Montant (€)</label>
+                                <input type="number" name="montant" step="0.01" class="form-control" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Date</label>
+                                <input type="date" name="date" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Cause <span class="text-danger">*</span></label>
+                                <select name="cause" class="form-select" required>
+                                    <option value="" disabled selected>Choisir une cause...</option>
+                                    {% for cause in causes %}
+                                    <option value="{{ cause.id }}">{{ cause.titre_projet }}</option>
+                                    {% empty %}
+                                    <option value="" disabled>Aucune cause disponible</option>
+                                    {% endfor %}
+                                </select>
+                                {% if not causes %}
+                                <div class="text-danger small mt-1">
+                                    <i class="bi bi-exclamation-triangle"></i> Aucune cause créée
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Mode de Paiement</label>
+                                <select name="mode_paiement" class="form-select" required>
+                                    <option value="">Choisir...</option>
+                                    {% for key, value in modes %}
+                                    <option value="{{ key }}">{{ value }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <a href="{% url 'donations:dashboard' %}" class="btn btn-outline-secondary">Annuler</a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-circle"></i> Enregistrer le Don
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

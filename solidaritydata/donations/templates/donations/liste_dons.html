@@ -1,0 +1,113 @@
+{% extends 'donations/base.html' %}
+
+{% block title %}Liste des Dons - SolidarityData{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2><i class="bi bi-search"></i> Recherche et Filtrage</h2>
+    
+    <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <input type="text" name="q" class="form-control" placeholder="Rechercher un donateur..." 
+                           value="{{ request.GET.q }}">
+                </div>
+                <div class="col-md-2">
+                    <select name="cause" class="form-select">
+                        <option value="">Toutes les causes</option>
+                        {% for cause in causes %}
+                        <option value="{{ cause.id }}" {% if request.GET.cause == cause.id|stringformat:"s" %}selected{% endif %}>
+                            {{ cause.titre_projet }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="mode" class="form-select">
+                        <option value="">Tous les modes</option>
+                        {% for key, value in modes %}
+                        <option value="{{ key }}" {% if request.GET.mode == key %}selected{% endif %}>
+                            {{ value }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="mois" class="form-select">
+                        <option value="">Tous les mois</option>
+                        {% for m in "123456789101112" %}
+                        <option value="{{ m }}" {% if request.GET.mois == m %}selected{% endif %}>
+                            {{ m }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="annee" class="form-select">
+                        <option value="">Toutes les années</option>
+                        {% for a in "202420252026" %}
+                        <option value="{{ a }}" {% if request.GET.annee == a %}selected{% endif %}>
+                            {{ a }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-1">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-funnel"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Donateur</th>
+                        <th>Montant</th>
+                        <th>Cause</th>
+                        <th>Date</th>
+                        <th>Mode de Paiement</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for don in dons %}
+                    <tr>
+                        <td>
+                            <i class="bi bi-person-circle text-primary"></i>
+                            {{ don.donateur }}
+                        </td>
+                        <td class="fw-bold text-success">{{ don.montant|floatformat:2 }} €</td>
+                        <td>{{ don.cause }}</td>
+                        <td>{{ don.date|date:"d/m/Y" }}</td>
+                        <td>
+                            <span class="badge 
+                                {% if don.mode_paiement == 'carte' %}bg-primary
+                                {% elif don.mode_paiement == 'virement' %}bg-info
+                                {% elif don.mode_paiement == 'cheque' %}bg-warning text-dark{% endif %}">
+                                <i class="bi 
+                                    {% if don.mode_paiement == 'carte' %}bi-credit-card
+                                    {% elif don.mode_paiement == 'virement' %}bi-bank
+                                    {% elif don.mode_paiement == 'cheque' %}bi-journal-check{% endif %}"></i>
+                                {{ don.get_mode_paiement_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-4">
+                            <i class="bi bi-inbox fs-1 text-muted"></i>
+                            <p class="text-muted mt-2">Aucun don trouvé avec ces critères.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

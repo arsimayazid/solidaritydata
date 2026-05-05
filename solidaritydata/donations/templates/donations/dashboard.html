@@ -1,0 +1,175 @@
+{% extends 'donations/base.html' %}
+
+{% block title %}Dashboard - SolidarityData{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- STATS CARDS -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white shadow">
+                <div class="card-body text-center">
+                    <i class="bi bi-cash-stack fs-1"></i>
+                    <h6>Total Collecté</h6>
+                    <h3>{{ total_dons|floatformat:2 }} €</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white shadow">
+                <div class="card-body text-center">
+                    <i class="bi bi-people fs-1"></i>
+                    <h6>Donateurs</h6>
+                    <h3>{{ total_donateurs }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white shadow">
+                <div class="card-body text-center">
+                    <i class="bi bi-gift fs-1"></i>
+                    <h6>Nombre de Dons</h6>
+                    <h3>{{ nombre_dons }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-dark shadow">
+                <div class="card-body text-center">
+                    <i class="bi bi-bullseye fs-1"></i>
+                    <h6>Causes Actives</h6>
+                    <h3>{{ causes|length }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- CAUSES -->
+        <div class="col-md-8">
+            <div class="card shadow mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="bi bi-bullseye"></i> Causes en Cours</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for cause in causes %}
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-body">
+                                    <h5 class="card-title text-primary">{{ cause.titre_projet }}</h5>
+                                    <p class="text-muted small">{{ cause.description|truncatewords:15 }}</p>
+                                    
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span class="text-success fw-bold">{{ cause.total_collecte|floatformat:2 }} €</span>
+                                        <span class="text-muted">/ {{ cause.objectif_financier|floatformat:2 }} €</span>
+                                    </div>
+                                    
+                                    <div class="progress mb-3" style="height: 20px;">
+                                        <div class="progress-bar {% if cause.pourcentage >= 100 %}bg-success{% elif cause.pourcentage >= 50 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                             role="progressbar" style="width: {{ cause.pourcentage }}%;">
+                                            {{ cause.pourcentage|floatformat:1 }}%
+                                        </div>
+                                    </div>
+                                    
+                                    <a href="{% url 'donations:detail_cause' cause.pk %}" class="btn btn-outline-primary btn-sm w-100">
+                                        <i class="bi bi-eye"></i> Voir Détails
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="col-12 text-center py-4 text-muted">
+                            <i class="bi bi-inbox fs-1"></i>
+                            <p>Aucune cause créée</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STATS PAIEMENT + ACTIONS RAPIDES -->
+        <div class="col-md-4">
+            <div class="card shadow mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="bi bi-credit-card"></i> Par Mode de Paiement</h5>
+                </div>
+                <div class="card-body">
+                    {% for stat in stats_paiement %}
+                    <div class="d-flex justify-content-between align-items-center mb-3 p-2 bg-light rounded">
+                        <span>
+                            <span class="badge 
+                                {% if stat.mode_paiement == 'carte' %}bg-primary
+                                {% elif stat.mode_paiement == 'virement' %}bg-info
+                                {% elif stat.mode_paiement == 'cheque' %}bg-warning text-dark{% endif %}">
+                                {{ stat.get_mode_paiement_display }}
+                            </span>
+                        </span>
+                        <div class="text-end">
+                            <div class="fw-bold">{{ stat.total|floatformat:2 }} €</div>
+                            <small class="text-muted">{{ stat.count }} dons</small>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted text-center">Aucune donnée</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- ACTIONS RAPIDES - GHA NOUVEAU DON -->
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-lightning"></i> Actions Rapides</h5>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'donations:ajouter_don' %}" class="btn btn-primary w-100">
+                        <i class="bi bi-plus-circle"></i> Enregistrer un Don
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DONS RÉCENTS -->
+    <div class="card shadow mt-4">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-clock-history"></i> Dons Récents</h5>
+            <a href="{% url 'donations:liste_dons' %}" class="btn btn-sm btn-outline-light">Voir tout</a>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Donateur</th>
+                        <th>Montant</th>
+                        <th>Cause</th>
+                        <th>Date</th>
+                        <th>Paiement</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for don in recent_dons %}
+                    <tr>
+                        <td><i class="bi bi-person-circle text-primary"></i> {{ don.donateur }}</td>
+                        <td class="fw-bold text-success">{{ don.montant|floatformat:2 }} €</td>
+                        <td>{{ don.cause }}</td>
+                        <td>{{ don.date|date:"d/m/Y" }}</td>
+                        <td>
+                            <span class="badge 
+                                {% if don.mode_paiement == 'carte' %}bg-primary
+                                {% elif don.mode_paiement == 'virement' %}bg-info
+                                {% elif don.mode_paiement == 'cheque' %}bg-warning text-dark{% endif %}">
+                                {{ don.get_mode_paiement_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center py-4 text-muted">Aucun don enregistré</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
